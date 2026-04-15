@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>かぞくノート</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff9f5;--sf:#fff;--s2:#fef4ee;--bd:#f0e0d4;
+  --ink:#2d1f14;--ink2:#7a5c48;--ink3:#c4a090;
+  --dad:#2563eb;--dad-l:#eff6ff;--dad-d:#1e3a8a;
+  --mom:#f97316;--mom-l:#fff7ed;--mom-d:#c2410c;
+  --dau1:#a855f7;--dau1-l:#faf5ff;--dau1-d:#6b21a8;
+  --son:#22c55e;--son-l:#f0fdf4;--son-d:#15803d;
+  --dau2:#ec4899;--dau2-l:#fdf2f8;--dau2-d:#9d174d;
+  --coral:#ff6b6b;--yellow:#ffd166;--mint:#06d6a0;--sky:#118ab2;
+  --r:18px;--rs:12px;--rx:8px;
+  --s0:0 2px 8px rgba(180,100,60,.09);--s1:0 4px 20px rgba(180,100,60,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;}
+.app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;}
+
+/* TOPBAR */
+.topbar{flex-shrink:0;background:linear-gradient(135deg,#ff8c42,#ff6b6b 55%,#ec4899 100%);padding:env(safe-area-inset-top,0) 0 0;position:relative;overflow:hidden;}
+.topbar::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.10);}
+.topbar-inner{padding:13px 18px 14px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+.topbar h1{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:#fff;letter-spacing:-.2px;text-shadow:0 2px 6px rgba(0,0,0,.15);}
+.topbar-sub{font-size:10px;color:rgba(255,255,255,.75);margin-top:1px;}
+.topbar-right{display:flex;align-items:flex-end;flex-direction:column;gap:3px;}
+.tbadge{background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700;color:#fff;backdrop-filter:blur(4px);cursor:pointer;}
+.tbadge:active{background:rgba(255,255,255,.3);}
+
+/* DATE PICKER STRIP */
+.date-strip{background:var(--sf);border-bottom:1px solid var(--bd);padding:9px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.date-strip label{font-size:11px;font-weight:700;color:var(--ink3);}
+.date-strip input[type=date]{border:1.5px solid var(--bd);border-radius:9px;padding:6px 10px;font-family:inherit;font-size:13px;background:var(--s2);color:var(--ink);flex:1;}
+.date-strip input[type=date]:focus{outline:none;border-color:var(--coral);}
+.date-today-btn{padding:6px 12px;border-radius:9px;border:none;background:linear-gradient(135deg,#ff8c42,#ff6b6b);color:#fff;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.date-today-btn:active{transform:scale(.93);}
+
+/* PAGES */
+.pages{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:84px;display:none;}
+.page.on{display:block;}
+
+/* BOTTOM NAV */
+.bnav{flex-shrink:0;background:var(--sf);border-top:1.5px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -4px 20px rgba(180,100,60,.07);}
+.nb{flex:1;padding:9px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;font-size:9px;font-weight:700;color:var(--ink3);font-family:'Nunito',sans-serif;transition:all .15s;position:relative;}
+.nb.on{color:var(--coral);}
+.nb .ni{font-size:19px;transition:transform .15s;}
+.nb.on .ni{transform:scale(1.12);}
+.nb::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#ff8c42,#ec4899);transition:width .2s;}
+.nb.on::after{width:28px;}
+
+/* SCROLL */
+.scroll{padding:14px;display:flex;flex-direction:column;gap:12px;}
+
+/* HOME BANNER */
+.hbanner{background:linear-gradient(135deg,#fff9f5,#ffe8d4);border:1.5px solid var(--bd);border-radius:var(--r);padding:13px 15px;display:flex;align-items:center;gap:12px;}
+.hbanner-icon{font-size:30px;}
+.hbanner-date{font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;}
+.hbanner-sub{font-size:11px;color:var(--ink3);margin-top:2px;}
+
+/* MEMBER CARDS */
+.mgrid-top{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.mgrid-bot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.mc{background:var(--sf);border-radius:var(--r);padding:13px 11px;cursor:pointer;border:2px solid transparent;box-shadow:var(--s0);transition:all .16s;position:relative;overflow:hidden;}
+.mc::before{content:'';position:absolute;bottom:-18px;right:-18px;width:70px;height:70px;border-radius:50%;opacity:.1;}
+.mc:active{transform:scale(.96);}
+.mc-dad{border-color:var(--dad-l);} .mc-dad::before{background:var(--dad);}
+.mc-mom{border-color:var(--mom-l);} .mc-mom::before{background:var(--mom);}
+.mc-dau1{border-color:var(--dau1-l);}.mc-dau1::before{background:var(--dau1);}
+.mc-son{border-color:var(--son-l);}  .mc-son::before{background:var(--son);}
+.mc-dau2{border-color:var(--dau2-l);}.mc-dau2::before{background:var(--dau2);}
+.mc-av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;margin-bottom:8px;}
+.mc-sm .mc-av{width:34px;height:34px;font-size:15px;margin-bottom:6px;}
+.mc-sm{padding:11px 9px;}
+.mc-dad .mc-av{background:var(--dad-l);color:var(--dad-d);}
+.mc-mom .mc-av{background:var(--mom-l);color:var(--mom-d);}
+.mc-dau1 .mc-av{background:var(--dau1-l);color:var(--dau1-d);}
+.mc-son .mc-av{background:var(--son-l);color:var(--son-d);}
+.mc-dau2 .mc-av{background:var(--dau2-l);color:var(--dau2-d);}
+.mc-name{font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--ink);}
+.mc-bot{display:flex;align-items:center;justify-content:space-between;margin-top:7px;}
+.mc-score{font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;line-height:1;}
+.mc-score.s1{color:#ff6b6b;}.mc-score.s2{color:#ffa94d;}.mc-score.s3{color:#ffd166;}.mc-score.s4{color:#69db7c;}.mc-score.s5{color:#4dabf7;}.mc-score.none{color:var(--ink3);}
+.mc-badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:9px;max-width:74px;text-align:center;line-height:1.4;}
+.bd-red{background:#ffe0e0;color:#c0392b;}.bd-or{background:#fff0d8;color:#c07020;}.bd-bl{background:#e0eeff;color:#1a60a0;}.bd-gr{background:#e0f5e0;color:#1a7a1a;}.bd-pk{background:#ffe8f4;color:#c0185b;}.bd-gy{background:var(--s2);color:var(--ink3);}
+
+/* AI SECTION */
+.ai-sec{background:var(--sf);border-radius:var(--r);border:1.5px solid var(--bd);overflow:hidden;box-shadow:var(--s0);}
+.ai-sec-head{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:11px 16px;display:flex;align-items:center;gap:8px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;color:#fff;}
+.ai-spark{font-size:15px;animation:spin 4s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-sec-body{padding:13px;}
+.ai-row{display:flex;gap:7px;align-items:flex-start;}
+.ai-row textarea{flex:1;border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px;font-family:inherit;font-size:13px;background:var(--s2);color:var(--ink);min-height:50px;resize:none;}
+.ai-row textarea:focus{outline:none;border-color:var(--coral);background:var(--sf);}
+.ai-go{flex-shrink:0;width:46px;height:46px;border-radius:13px;border:none;cursor:pointer;background:linear-gradient(135deg,#ff8c42,#ff6b6b);font-size:19px;box-shadow:0 4px 12px rgba(255,107,107,.3);transition:all .12s;}
+.ai-go:active{transform:scale(.9);}
+.ai-res{margin-top:9px;border-radius:var(--rs);background:#1a1a2e;overflow:hidden;display:none;}
+.ai-res-lbl{padding:7px 12px;font-family:'Nunito',sans-serif;font-size:10px;font-weight:800;color:rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.07);}
+.ai-res-body{padding:11px 12px;font-size:12px;line-height:1.85;color:rgba(255,255,255,.87);min-height:40px;}
+
+/* FOOD LOG */
+.food-log{background:var(--sf);border-radius:var(--r);border:1.5px solid var(--bd);overflow:hidden;box-shadow:var(--s0);}
+.food-head{background:linear-gradient(135deg,#f97316,#ef4444);padding:10px 14px;color:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;}
+.food-body{padding:12px;}
+.pfc-row{display:flex;gap:7px;margin-bottom:10px;}
+.pfc-c{flex:1;background:var(--s2);border-radius:var(--rs);padding:9px 7px;text-align:center;border:1.5px solid var(--bd);}
+.pfc-v{font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;line-height:1;}
+.pfc-u{font-size:9px;color:var(--ink3);font-weight:600;}
+.pfc-l{font-size:10px;color:var(--ink3);margin-top:2px;font-weight:700;}
+.pfc-bar-wrap{margin-bottom:8px;}
+.pfc-bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--ink2);font-weight:700;margin-bottom:3px;}
+.pfc-bar-bg{background:var(--s2);border-radius:4px;height:7px;overflow:hidden;}
+.pfc-bar-fill{height:100%;border-radius:4px;transition:width .5s;}
+.food-inp-row{display:flex;gap:6px;margin-top:8px;}
+.food-inp-row input{flex:1;border:1.5px solid var(--bd);border-radius:var(--rx);padding:8px 10px;font-family:inherit;font-size:13px;background:var(--s2);color:var(--ink);}
+.food-inp-row input:focus{outline:none;border-color:var(--coral);background:var(--sf);}
+.food-btn{flex-shrink:0;padding:8px 12px;border-radius:var(--rx);border:none;background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}
+.food-btn:active{transform:scale(.92);}
+.food-items{list-style:none;margin-top:8px;}
+.fi{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid var(--bd);}
+.fi:last-child{border-bottom:none;}
+.fi-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.fi-name{flex:1;font-size:12px;font-weight:600;}
+.fi-kcal{font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:var(--coral);}
+.fi-p{font-size:10px;color:var(--sky);font-weight:700;min-width:30px;}
+.fi-del{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:13px;padding:2px 5px;}
+
+/* CALENDAR */
+.cal-card{background:var(--sf);border-radius:var(--r);border:1.5px solid var(--bd);overflow:hidden;box-shadow:var(--s0);}
+.cal-nav-row{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--bd);}
+.cal-nav-row h2{font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;}
+.cnb{width:32px;height:32px;border-radius:9px;border:1.5px solid var(--bd);background:var(--s2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.cnb:active{background:var(--bd);}
+.cal-dow-row{display:grid;grid-template-columns:repeat(7,1fr);padding:5px 6px 0;}
+.cdow{text-align:center;font-size:10px;font-weight:700;color:var(--ink3);padding:2px 0;}
+.cdow:first-child{color:var(--coral);}.cdow:last-child{color:var(--sky);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:3px 6px 9px;}
+.cday{border-radius:9px;padding:3px 1px 4px;min-height:52px;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:background .1s;}
+.cday:active{background:var(--s2);}
+.cday.other{opacity:.2;pointer-events:none;}
+.cnum{font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.cday.today .cnum{background:linear-gradient(135deg,#ff8c42,#ff6b6b);color:#fff;box-shadow:0 2px 7px rgba(255,107,107,.35);}
+.cday.recdate .cnum{outline:2px solid var(--coral);outline-offset:1px;}
+.cnum.sun{color:var(--coral);}.cnum.sat{color:var(--sky);}
+.cdots{display:flex;gap:2px;justify-content:center;margin-top:2px;flex-wrap:wrap;}
+.cdot{width:5px;height:5px;border-radius:50%;}
+.cphase{font-size:8px;margin-top:1px;}
+
+/* MEMBER DETAIL */
+.memhd{padding:11px 15px;display:flex;align-items:center;gap:9px;background:var(--sf);border-bottom:1.5px solid var(--bd);position:sticky;top:0;z-index:10;}
+.back-btn{width:32px;height:32px;border-radius:9px;border:1.5px solid var(--bd);background:var(--s2);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.back-btn:active{background:var(--bd);}
+.memhd h2{font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;flex:1;}
+.mhav{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:13px;font-weight:900;}
+.mem-scroll{padding:13px;display:flex;flex-direction:column;gap:11px;}
+
+/* TABS */
+.tabs{display:flex;gap:3px;background:var(--s2);border-radius:13px;padding:3px;}
+.tab{flex:1;padding:7px 3px;border-radius:10px;border:none;background:none;font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;cursor:pointer;color:var(--ink3);transition:all .13s;text-align:center;}
+.tab.on{background:var(--sf);color:var(--ink);box-shadow:0 2px 7px rgba(180,100,60,.11);}
+
+/* FORM */
+.fcard{background:var(--sf);border-radius:var(--r);border:1.5px solid var(--bd);padding:15px;box-shadow:var(--s0);}
+.fcard-title{font-family:'Nunito',sans-serif;font-size:11px;font-weight:800;color:var(--ink3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:13px;}
+.fg{margin-bottom:11px;}.fg:last-child{margin-bottom:0;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px;}
+input[type=number],input[type=text],input[type=date],select,textarea{width:100%;border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 11px;font-family:inherit;font-size:13px;background:var(--s2);color:var(--ink);transition:all .13s;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral);background:var(--sf);box-shadow:0 0 0 3px rgba(255,107,107,.10);}
+textarea{resize:none;min-height:54px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+/* MOOD */
+.moodrow{display:flex;gap:3px;}
+.mq{flex:1;padding:9px 0;border:2px solid var(--bd);border-radius:11px;background:var(--s2);font-size:10px;font-weight:700;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;transition:all .11s;color:var(--ink2);line-height:1.25;}
+.mq:active{transform:scale(.93);}
+.mq.s1{background:#ffe0e0;border-color:#ff9999;color:#b01a1a;}.mq.s2{background:#fff0d8;border-color:#ffb84d;color:#a05000;}.mq.s3{background:#fffad0;border-color:#ffd166;color:#806000;}.mq.s4{background:#d8f5e8;border-color:#69db7c;color:#1a6a2a;}.mq.s5{background:#d8eeff;border-color:#74c0fc;color:#1a4080;}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:5px 10px;border:1.5px solid var(--bd);border-radius:18px;font-size:11px;font-weight:600;cursor:pointer;background:var(--s2);color:var(--ink2);transition:all .11s;user-select:none;font-family:'Nunito',sans-serif;}
+.chip:active{transform:scale(.92);}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* BUTTONS */
+.btn-pop{width:100%;padding:13px;border-radius:var(--rs);border:none;font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#ff8c42,#ff6b6b);color:#fff;box-shadow:0 4px 14px rgba(255,107,107,.28);}
+.btn-pop:active{transform:scale(.97);}
+.btn-sm{padding:8px 15px;border-radius:9px;border:none;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ff8c42,#ff6b6b);color:#fff;box-shadow:0 3px 9px rgba(255,107,107,.22);}
+.btn-sm:active{transform:scale(.94);}
+.btn-out{padding:8px 15px;border-radius:9px;border:1.5px solid var(--bd);background:var(--s2);font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;color:var(--ink2);}
+.btn-out:active{background:var(--bd);}
+.saveok{display:block;font-size:11px;font-weight:700;color:var(--mint);margin-top:5px;font-family:'Nunito',sans-serif;}
+
+/* ALERTS */
+.abox{border-radius:var(--rs);padding:10px 12px;font-size:12px;line-height:1.7;margin-bottom:7px;border-width:1.5px;border-style:solid;font-weight:500;}
+.abox:last-child{margin-bottom:0;}
+.abox-red{background:#ffe8e8;border-color:#ffaaaa;color:#8a1a1a;}.abox-or{background:#fff0d8;border-color:#ffcc80;color:#6a3600;}.abox-gr{background:#e0f8ec;border-color:#80d8a0;color:#1a5a2a;}.abox-bl{background:#e0eeff;border-color:#80b0e8;color:#1a3060;}.abox-gy{background:var(--s2);border-color:var(--bd);color:var(--ink2);}
+
+/* AI CARD */
+.ai-card{border-radius:var(--r);overflow:hidden;box-shadow:var(--s0);}
+.ai-card-head{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:9px 13px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:5px;}
+.ai-card-body{background:#1a1a2e;padding:12px;font-size:12px;line-height:1.85;color:rgba(255,255,255,.85);min-height:44px;}
+.dots-loading{display:flex;gap:4px;align-items:center;}
+.dl{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);animation:dlp 1.2s ease-in-out infinite;}
+.dl:nth-child(2){animation-delay:.2s;}.dl:nth-child(3){animation-delay:.4s;}
+@keyframes dlp{0%,80%,100%{opacity:.25;transform:scale(.8);}40%{opacity:1;transform:scale(1.1);}}
+
+/* CYCLE */
+.cyc28{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:7px;}
+.cc{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:10px;font-weight:800;}
+.cc-p{background:#ffd6e7;color:#880038;}.cc-o{background:#ffe8cc;color:#804000;}.cc-f{background:#d8f5e4;color:#1a5a2a;}.cc-pms{background:#fff0d8;color:#6a3600;}.cc-n{background:var(--s2);color:var(--ink3);}
+.cc-today{outline:2px solid var(--coral);outline-offset:1px;}
+
+/* HISTORY */
+.hist{list-style:none;}
+.hi{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid var(--bd);align-items:flex-start;}
+.hi:last-child{border-bottom:none;}
+.hi-d{font-size:10px;font-weight:700;color:var(--ink3);min-width:36px;flex-shrink:0;padding-top:1px;}
+.hi-b{font-size:12px;flex:1;line-height:1.5;}
+.hi-s{width:22px;height:22px;border-radius:50%;font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.stat{background:var(--s2);border-radius:var(--rs);padding:11px 7px;text-align:center;border:1.5px solid var(--bd);}
+.stat-v{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;line-height:1;}
+.stat-l{font-size:9px;color:var(--ink3);margin-top:2px;font-weight:600;}
+
+/* INFOROW */
+.inforow{display:flex;gap:7px;flex-wrap:wrap;}
+.infoc{flex:1;min-width:78px;background:var(--s2);border-radius:var(--rs);padding:9px 11px;border:1.5px solid var(--bd);}
+.infoc-v{font-family:'Nunito',sans-serif;font-size:19px;font-weight:900;}
+.infoc-l{font-size:9px;color:var(--ink3);margin-top:1px;font-weight:600;}
+
+/* WAVE */
+.wave-bar{display:flex;align-items:flex-end;gap:2px;height:42px;margin-top:7px;}
+.wbar{flex:1;border-radius:3px 3px 0 0;min-width:5px;transition:height .3s;}
+
+/* OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(20,10,5,.4);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px);}
+.overlay.show{display:flex;}
+.overlay-sheet{background:var(--sf);border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:88vh;overflow-y:auto;padding:18px 16px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0));box-shadow:0 -8px 40px rgba(0,0,0,.18);}
+.sheet-pill{width:38px;height:4px;border-radius:2px;background:var(--bd);margin:0 auto 14px;}
+.sheet-title{font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;margin-bottom:13px;}
+
+/* CTRL ITEMS */
+.ctrl-item{background:var(--sf);border-radius:var(--rs);border:1.5px solid var(--bd);padding:13px;margin-bottom:7px;box-shadow:var(--s0);}
+.ctrl-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;background:linear-gradient(135deg,#ff8c42,#ff6b6b);color:#fff;margin-right:5px;flex-shrink:0;vertical-align:middle;}
+.ctrl-title{font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;display:flex;align-items:center;margin-bottom:6px;}
+.ctrl-body{font-size:12px;color:var(--ink2);line-height:1.72;}
+
+/* MENO CHECK */
+.meno-item{margin-bottom:11px;}
+.meno-label{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:4px;}
+.meno-opts{display:flex;gap:4px;}
+.meno-opt{flex:1;padding:6px 3px;border:1.5px solid var(--bd);border-radius:9px;background:var(--s2);font-size:10px;font-weight:700;text-align:center;cursor:pointer;font-family:'Nunito',sans-serif;color:var(--ink2);transition:all .1s;}
+.meno-opt.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.meno-opt:active{transform:scale(.92);}
+
+/* SETTINGS */
+.set-hero{background:linear-gradient(135deg,#ff8c42,#ff6b6b);border-radius:var(--r);padding:18px;display:flex;align-items:center;gap:13px;box-shadow:var(--s1);}
+.set-hero-icon{font-size:40px;}
+.set-hero h2{font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:#fff;}
+.set-hero p{font-size:11px;color:rgba(255,255,255,.78);margin-top:1px;}
+
+/* SHARE BOX */
+.share-box{background:linear-gradient(135deg,#0f0c29,#302b63);border-radius:var(--r);padding:16px;box-shadow:var(--s1);}
+.share-box h3{font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;color:#fff;margin-bottom:4px;}
+.share-box p{font-size:11px;color:rgba(255,255,255,.55);margin-bottom:12px;line-height:1.6;}
+.share-step{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;}
+.share-step-n{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;color:#fff;flex-shrink:0;margin-top:1px;}
+.share-step p{font-size:12px;color:rgba(255,255,255,.8);line-height:1.55;margin-bottom:0;}
+.share-step p strong{color:#fff;}
+.share-btns{display:flex;gap:7px;margin-top:12px;}
+.share-btn{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;cursor:pointer;transition:all .12s;text-align:center;}
+.share-btn:active{background:rgba(255,255,255,.22);}
+.share-btn.primary{background:linear-gradient(135deg,rgba(255,140,66,.7),rgba(255,107,107,.7));border-color:rgba(255,140,66,.5);}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>🌿 かぞくノート</h1>
+      <div class="topbar-sub">家族みんなの健康手帳</div>
+    </div>
+    <div class="topbar-right">
+      <div class="tbadge" id="topbar-date"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATE PICKER STRIP (always visible) -->
+<div class="date-strip">
+  <label>記録する日</label>
+  <input type="date" id="global-date" oninput="onDateChange()">
+  <button class="date-today-btn" onclick="resetToToday()">今日</button>
+</div>
+
+<!-- PAGES -->
+<div class="pages">
+
+<!-- HOME -->
+<div id="pg-home" class="page on">
+  <div class="scroll">
+    <div class="hbanner">
+      <div class="hbanner-icon" id="home-emoji">☀️</div>
+      <div>
+        <div class="hbanner-date" id="home-date"></div>
+        <div class="hbanner-sub" id="home-sub">今日の記録をつけよう</div>
+      </div>
+    </div>
+    <div id="home-alerts"></div>
+    <div>
+      <div class="mgrid-top" id="home-top"></div>
+      <div class="mgrid-bot" id="home-bot"></div>
+    </div>
+    <!-- FOOD LOG -->
+    <div class="food-log">
+      <div class="food-head">
+        🍽️ 食事記録 <span id="food-date-lbl" style="font-size:11px;opacity:.8;"></span>
+        <span style="font-size:11px;opacity:.8;cursor:pointer;" onclick="showFoodPicker()">▾ <span id="food-mem-lbl">全員</span></span>
+      </div>
+      <div class="food-body">
+        <div class="pfc-row">
+          <div class="pfc-c"><div class="pfc-v" id="pfc-kcal" style="color:var(--coral)">0</div><div class="pfc-u">kcal</div><div class="pfc-l">カロリー</div></div>
+          <div class="pfc-c"><div class="pfc-v" id="pfc-p" style="color:var(--sky)">0</div><div class="pfc-u">g</div><div class="pfc-l">タンパク質</div></div>
+          <div class="pfc-c"><div class="pfc-v" id="pfc-f" style="color:var(--yellow)">0</div><div class="pfc-u">g</div><div class="pfc-l">脂質</div></div>
+          <div class="pfc-c"><div class="pfc-v" id="pfc-c2" style="color:var(--mint)">0</div><div class="pfc-u">g</div><div class="pfc-l">炭水化物</div></div>
+        </div>
+        <div class="pfc-bar-wrap">
+          <div class="pfc-bar-lbl"><span>タンパク質</span><span id="bar-p-lbl">0g / 60g</span></div>
+          <div class="pfc-bar-bg"><div class="pfc-bar-fill" id="bar-p" style="background:var(--sky);width:0%;"></div></div>
+        </div>
+        <div class="food-inp-row">
+          <input type="text" id="food-inp" placeholder="食べたものを入力（例：ご飯1杯、唐揚げ3個）">
+          <button class="food-btn" onclick="analyzeFood()">AI分析</button>
+        </div>
+        <ul class="food-items" id="food-list"></ul>
+      </div>
+    </div>
+    <!-- AI -->
+    <div class="ai-sec">
+      <div class="ai-sec-head"><span class="ai-spark">✦</span> AI に聞く &amp; 献立アドバイス</div>
+      <div class="ai-sec-body">
+        <div class="ai-row">
+          <textarea id="ai-q" placeholder="例：倖平が3日間しんどそう&#10;例：心咲が生理前でイライラ、冷蔵庫に鶏肉とほうれん草がある"></textarea>
+          <button class="ai-go" onclick="askAI()">🚀</button>
+        </div>
+        <div class="ai-res" id="ai-out"><div class="ai-res-lbl">✦ AI アドバイス</div><div class="ai-res-body" id="ai-body"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR -->
+<div id="pg-cal" class="page">
+  <div class="scroll">
+    <div class="cal-card">
+      <div class="cal-nav-row">
+        <button class="cnb" onclick="calNav(-1)">‹</button>
+        <h2 id="cal-title"></h2>
+        <button class="cnb" onclick="calNav(1)">›</button>
+      </div>
+      <div class="cal-dow-row"><div class="cdow">日</div><div class="cdow">月</div><div class="cdow">火</div><div class="cdow">水</div><div class="cdow">木</div><div class="cdow">金</div><div class="cdow">土</div></div>
+      <div class="cal-grid" id="calgrid"></div>
+      <div style="padding:0 9px 9px;display:flex;flex-wrap:wrap;gap:7px;font-size:10px;color:var(--ink3);">
+        <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dad);margin-right:2px;vertical-align:middle;"></span>健一郎</span>
+        <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mom);margin-right:2px;vertical-align:middle;"></span>涼子</span>
+        <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dau1);margin-right:2px;vertical-align:middle;"></span>心咲</span>
+        <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--son);margin-right:2px;vertical-align:middle;"></span>倖平</span>
+        <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--dau2);margin-right:2px;vertical-align:middle;"></span>志歩</span>
+        <span>🌸生理　⚡気分高め　💧低調</span>
+      </div>
+    </div>
+    <div id="cal-detail"></div>
+  </div>
+</div>
+
+<!-- MEMBER (dynamic) -->
+<div id="pg-mem" class="page">
+  <div class="memhd">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="mhav" id="mem-av"></div>
+    <h2 id="mem-title"></h2>
+  </div>
+  <div class="mem-scroll" id="mem-body"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="pg-set" class="page">
+  <div class="scroll">
+    <div class="set-hero"><div class="set-hero-icon">⚙️</div><div><h2>設定</h2><p>名前・共有・データ管理</p></div></div>
+    <div class="share-box">
+      <h3>📲 妻と共有する方法</h3>
+      <p>インターネット不要でデータを共有できます。</p>
+      <div class="share-step"><div class="share-step-n">1</div><p><strong>「エクスポート」</strong>でJSONファイルを保存</p></div>
+      <div class="share-step"><div class="share-step-n">2</div><p><strong>LINEやAirDrop</strong>で涼子さんのスマホに送る</p></div>
+      <div class="share-step"><div class="share-step-n">3</div><p>涼子さん側で<strong>「読み込む」</strong>タップ → 同じデータが表示</p></div>
+      <div class="share-btns">
+        <button class="share-btn primary" onclick="exportData()">📤 エクスポート</button>
+        <button class="share-btn" onclick="document.getElementById('imp-file').click()">📥 読み込む</button>
+        <input type="file" id="imp-file" accept=".json" style="display:none;" onchange="importData(event)">
+      </div>
+    </div>
+    <div class="fcard">
+      <div class="fcard-title">メンバーの名前</div>
+      <div class="grid2">
+        <div class="fg"><label>父</label><input type="text" id="s-dad"></div>
+        <div class="fg"><label>母</label><input type="text" id="s-mom"></div>
+        <div class="fg"><label>長女</label><input type="text" id="s-dau1"></div>
+        <div class="fg"><label>長男</label><input type="text" id="s-son"></div>
+        <div class="fg"><label>次女</label><input type="text" id="s-dau2"></div>
+      </div>
+      <button class="btn-pop" onclick="saveNames()">保存する 💾</button>
+      <span class="saveok" id="s-msg"></span>
+    </div>
+    <div class="fcard">
+      <div class="fcard-title">服薬・通院メモ（倖平）</div>
+      <div class="fg"><textarea id="s-son-med" placeholder="薬の名前・用量・通院日など..."></textarea></div>
+      <button class="btn-sm" onclick="saveMedMemo()">保存</button>
+      <span class="saveok" id="s-med-msg"></span>
+    </div>
+    <div class="fcard">
+      <button class="btn-out" style="width:100%;color:var(--coral);border-color:#ffaaaa;" onclick="clearAll()">🗑️ 全データを消去</button>
+      <div style="font-size:11px;color:var(--ink3);margin-top:8px;line-height:1.6;">データはこのブラウザのみに保存されます。AIアドバイスと食事分析にはAPIが必要です。</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /pages -->
+
+<nav class="bnav">
+  <button class="nb on" id="nav-home" onclick="navTo('home')"><span class="ni">🏠</span>ホーム</button>
+  <button class="nb" id="nav-cal" onclick="navTo('cal')"><span class="ni">📅</span>カレンダー</button>
+  <button class="nb" id="nav-set" onclick="navTo('set')"><span class="ni">⚙️</span>設定</button>
+</nav>
+
+<!-- OVERLAY -->
+<div id="overlay" class="overlay" onclick="closeOverlay(event)">
+  <div class="overlay-sheet" onclick="event.stopPropagation()">
+    <div class="sheet-pill"></div>
+    <div id="overlay-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════
+// CONSTANTS & STATE
+// ═══════════════════════
+const TODAY = new Date();
+const WDAYS = ['日','月','火','水','木','金','土'];
+const MONTHS = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const LS = 'kazoku-v2';
+
+// Date helpers
+const fdk = (y,m,d) => `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const todayK = fdk(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate());
+const moodBg = ['','#ffe0e0','#fff0d8','#fffad0','#d8f5e8','#d8eeff'];
+const moodFg = ['','#b01a1a','#a05000','#806000','#1a6a2a','#1a4080'];
+
+let records  = {};
+let cycles   = {dau1:{lp:null,len:28,plen:5}, dau2:{lp:null,len:30,plen:5}, mom:{lp:null,len:28,plen:5}};
+let names    = {dad:'健一郎', mom:'涼子', dau1:'心咲', son:'倖平', dau2:'志歩'};
+let medMemo  = '';
+let foodLogs = {};
+let foodViewMember = 'all';
+let calY = TODAY.getFullYear(), calM = TODAY.getMonth();
+const _moods = {}, _meno = {};
+
+// ── ACTIVE RECORD DATE (can differ from today) ──
+let recordDate = new Date(TODAY);
+
+function getRecDk() {
+  return fdk(recordDate.getFullYear(), recordDate.getMonth(), recordDate.getDate());
+}
+function isToday() {
+  return getRecDk() === todayK;
+}
+
+// ═══════════════════════
+// STORAGE
+// ═══════════════════════
+function load() {
+  try {
+    const v = localStorage.getItem(LS);
+    if (v) {
+      const d = JSON.parse(v);
+      if (d.records)  records  = d.records;
+      if (d.cycles)   cycles   = d.cycles;
+      if (d.names)    names    = d.names;
+      if (d.medMemo !== undefined) medMemo = d.medMemo;
+      if (d.foodLogs) foodLogs = d.foodLogs;
+    }
+  } catch {}
+}
+function save() {
+  try { localStorage.setItem(LS, JSON.stringify({records,cycles,names,medMemo,foodLogs,savedAt:Date.now()})); } catch {}
+}
+
+// ═══════════════════════
+// MEMBER CONFIG
+// ═══════════════════════
+function mcfg() {
+  return {
+    dad:  {key:'dad',  cls:'mc-dad',  av:'父', avS:'background:var(--dad-l);color:var(--dad-d)',   name:names.dad,  col:'var(--dad)'},
+    mom:  {key:'mom',  cls:'mc-mom',  av:'母', avS:'background:var(--mom-l);color:var(--mom-d)',   name:names.mom,  col:'var(--mom)'},
+    dau1: {key:'dau1', cls:'mc-dau1', av:'姉', avS:'background:var(--dau1-l);color:var(--dau1-d)', name:names.dau1, col:'var(--dau1)'},
+    son:  {key:'son',  cls:'mc-son',  av:'弟', avS:'background:var(--son-l);color:var(--son-d)',   name:names.son,  col:'var(--son)'},
+    dau2: {key:'dau2', cls:'mc-dau2', av:'妹', avS:'background:var(--dau2-l);color:var(--dau2-d)', name:names.dau2, col:'var(--dau2)'},
+  };
+}
+
+// ═══════════════════════
+// INIT
+// ═══════════════════════
+load();
+(function init() {
+  // Set date picker to today
+  const inp = document.getElementById('global-date');
+  inp.value = todayK;
+  updateDateUI();
+  loadSettingsUI();
+  renderHome();
+  renderCal();
+  renderFoodLog();
+})();
+
+// ═══════════════════════
+// DATE CONTROLS
+// ═══════════════════════
+function onDateChange() {
+  const val = document.getElementById('global-date').value;
+  if (!val) return;
+  const [y,m,d] = val.split('-').map(Number);
+  recordDate = new Date(y, m-1, d);
+  updateDateUI();
+  renderHome();
+  renderFoodLog();
+}
+
+function resetToToday() {
+  recordDate = new Date(TODAY);
+  document.getElementById('global-date').value = todayK;
+  updateDateUI();
+  renderHome();
+  renderFoodLog();
+}
+
+function updateDateUI() {
+  const dk = getRecDk();
+  const isT = isToday();
+  const d = recordDate;
+  const dateStr = `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${WDAYS[d.getDay()]}）`;
+  document.getElementById('home-date').textContent = dateStr;
+  document.getElementById('home-sub').textContent = isT ? '今日の記録をつけよう' : '過去の記録を編集中';
+  document.getElementById('food-date-lbl').textContent = isT ? '' : `${d.getMonth()+1}/${d.getDate()}`;
+  // topbar
+  document.getElementById('topbar-date').textContent = `${d.getMonth()+1}/${d.getDate()} ${WDAYS[d.getDay()]}`;
+  // emoji
+  const h = isT ? TODAY.getHours() : 12;
+  document.getElementById('home-emoji').textContent = h<6?'🌙':h<10?'🌅':h<17?'☀️':h<20?'🌆':'🌙';
+}
+
+// ═══════════════════════
+// NAV
+// ═══════════════════════
+function navTo(p) {
+  ['home','cal','mem','set'].forEach(id => {
+    document.getElementById('pg-'+id)?.classList.remove('on');
+    document.getElementById('nav-'+id)?.classList.remove('on');
+  });
+  document.getElementById('pg-'+p)?.classList.add('on');
+  document.getElementById('nav-'+p)?.classList.add('on');
+}
+function goHome() { navTo('home'); renderHome(); }
+
+// ═══════════════════════
+// HOME
+// ═══════════════════════
+function renderHome() {
+  const c = mcfg();
+  const topEl = document.getElementById('home-top');
+  const botEl = document.getElementById('home-bot');
+  if (!topEl || !botEl) return;
+  topEl.innerHTML = ''; botEl.innerHTML = '';
+  ['dad','mom'].forEach(k => topEl.appendChild(makeMCard(k, c[k], false)));
+  ['dau1','son','dau2'].forEach(k => botEl.appendChild(makeMCard(k, c[k], true)));
+  const ad = document.getElementById('home-alerts');
+  if (ad) ad.innerHTML = getSonAlerts().map(a => `<div class="abox abox-${a.cls}" style="margin-bottom:6px;">${a.t}</div>`).join('');
+}
+
+function makeMCard(key, m, small) {
+  const dk = getRecDk();
+  const recs = (records[dk] || []).filter(r => r.member === key);
+  const sc = recs.length ? recs[recs.length-1].mood : null;
+  const al = getAlert(key);
+  const el = document.createElement('div');
+  el.className = `mc ${m.cls}${small ? ' mc-sm' : ''}`;
+  el.onclick = () => openMember(key);
+  el.innerHTML = `<div class="mc-av" style="${m.avS}">${m.av}</div><div class="mc-name">${m.name}</div><div class="mc-bot"><div class="mc-score ${sc?'s'+sc:'none'}" style="font-size:${small?'22px':'26px'}">${sc||'─'}</div>${al ? `<div class="mc-badge ${al.cls}">${al.t}</div>` : ''}</div>`;
+  return el;
+}
+
+function getAlert(key) {
+  const r7 = last7(key);
+  const moods = r7.map(x => x.mood).filter(Boolean);
+  const avg = moods.length ? moods.reduce((a,b) => a+b, 0) / moods.length : null;
+  if (key === 'son') {
+    if (r7.some(r => r.syms?.includes('自傷の懸念'))) return {cls:'bd-red', t:'⚠ 要確認'};
+    const nm = r7.filter(r => r.meds === 'forget' || r.meds === 'refused').length;
+    if (nm >= 2) return {cls:'bd-or', t:`服薬${nm}日ミス`};
+    if (avg >= 4.5) return {cls:'bd-or', t:'⚡ 高め'};
+    if (avg !== null && avg <= 2) return {cls:'bd-or', t:'💧 低調'};
+  }
+  if (key === 'dau1' || key === 'dau2' || key === 'mom') {
+    const ph = cyclePhase(key, TODAY);
+    if (ph === 'period')  return {cls:'bd-pk', t:'🌸 生理中'};
+    if (ph === 'pms')     return {cls:'bd-or', t:'🌀 PMS'};
+    if (ph === 'ovulate') return {cls:'bd-gy', t:'排卵前後'};
+  }
+  const dk = getRecDk();
+  if ((records[dk] || []).some(r => r.member === key)) return {cls:'bd-gr', t:'✓ 記録済み'};
+  return null;
+}
+
+function getSonAlerts() {
+  const r7 = last7('son'), out = [];
+  if (r7.some(r => r.syms?.includes('自傷の懸念')))
+    out.push({cls:'red', t:`⚠ <strong>${names.son}：自傷の懸念</strong>の記録があります。主治医に報告してください。`});
+  const nm = r7.filter(r => r.meds === 'forget' || r.meds === 'refused').length;
+  if (nm >= 3) out.push({cls:'or', t:`<strong>${names.son}</strong>：服薬できていない日が${nm}日あります。`});
+  const moods = r7.map(x => x.mood).filter(Boolean);
+  const avg = moods.length ? moods.reduce((a,b) => a+b, 0) / moods.length : null;
+  if (avg >= 4.5) out.push({cls:'or', t:`⚡ <strong>${names.son}</strong>：気分スコアが高め（平均${avg.toFixed(1)}）。しゃべりすぎ・眠れない・無謀な計画がないか確認を。`});
+  if (avg !== null && avg <= 2) out.push({cls:'or', t:`💧 <strong>${names.son}</strong>：気分スコアが低い日が続いています（平均${avg.toFixed(1)}）。無理に登校させなくてOK。`});
+  return out;
+}
+
+function last7(key) {
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(TODAY); d.setDate(d.getDate() - i);
+    (records[fdk(d.getFullYear(), d.getMonth(), d.getDate())] || []).filter(r => r.member === key).forEach(r => out.push(r));
+  }
+  return out;
+}
+
+// ═══════════════════════
+// FOOD LOG
+// ═══════════════════════
+function renderFoodLog() {
+  const items = getFoodItems();
+  const tot = items.reduce((a,f) => ({kcal:a.kcal+(f.kcal||0), p:a.p+(f.p||0), f:a.f+(f.f||0), c:a.c+(f.c||0)}), {kcal:0,p:0,f:0,c:0});
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = Math.round(v); };
+  set('pfc-kcal', tot.kcal); set('pfc-p', tot.p); set('pfc-f', tot.f); set('pfc-c2', tot.c);
+  const goal = 60;
+  const bar = document.getElementById('bar-p'); if (bar) bar.style.width = Math.min(100, tot.p/goal*100) + '%';
+  const lbl = document.getElementById('bar-p-lbl'); if (lbl) lbl.textContent = `${Math.round(tot.p)}g / ${goal}g`;
+  const ul = document.getElementById('food-list'); if (!ul) return;
+  ul.innerHTML = items.map((fi, i) => `<li class="fi"><div class="fi-dot" style="background:${mcfg()[fi.member]?.col||'#888'};"></div><div class="fi-name">${fi.name}</div><div class="fi-kcal">${fi.kcal||0}kcal</div><div class="fi-p">P:${fi.p||0}g</div><button class="fi-del" onclick="deleteFoodItem(${i})">✕</button></li>`).join('');
+}
+function getFoodItems() {
+  const logs = foodLogs[getRecDk()] || [];
+  return foodViewMember === 'all' ? logs : logs.filter(f => f.member === foodViewMember);
+}
+function deleteFoodItem(idx) {
+  const dk = getRecDk();
+  const logs = foodLogs[dk] || [];
+  const visible = getFoodItems();
+  const target = visible[idx];
+  const ri = logs.findIndex(f => f.ts === target.ts);
+  if (ri >= 0) { logs.splice(ri, 1); foodLogs[dk] = logs; save(); renderFoodLog(); }
+}
+function showFoodPicker() {
+  const c = mcfg();
+  let html = `<div class="sheet-title">誰の食事を見る？</div><div style="display:flex;flex-direction:column;gap:6px;">`;
+  html += `<button class="btn-sm" style="background:var(--s2);color:var(--ink);box-shadow:none;width:100%;" onclick="setFoodMember('all')">👨‍👩‍👧‍👦 全員</button>`;
+  ['dad','mom','dau1','son','dau2'].forEach(k => {
+    const m = c[k];
+    html += `<button class="btn-sm" style="background:${m.col}22;color:var(--ink);box-shadow:none;width:100%;" onclick="setFoodMember('${k}')">${m.av} ${m.name}</button>`;
+  });
+  html += '</div>';
+  document.getElementById('overlay-body').innerHTML = html;
+  document.getElementById('overlay').classList.add('show');
+}
+function setFoodMember(k) {
+  foodViewMember = k;
+  const c = mcfg();
+  document.getElementById('food-mem-lbl').textContent = k === 'all' ? '全員' : c[k].name;
+  document.getElementById('overlay').classList.remove('show');
+  renderFoodLog();
+}
+async function analyzeFood() {
+  const inp = document.getElementById('food-inp');
+  const text = inp.value.trim();
+  if (!text) { alert('食べたものを入力してください'); return; }
+  const btn = document.querySelector('.food-btn');
+  btn.textContent = '分析中…'; btn.disabled = true;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:150, messages:[{role:'user', content:`次の食品・料理のカロリーとPFCをJSONのみで返答。形式: {"name":"食品名","kcal":数値,"p":タンパク質g整数,"f":脂質g整数,"c":炭水化物g整数}\n\n入力: ${text}`}]})});
+    const data = await res.json();
+    const raw = data.content?.[0]?.text || '';
+    const fi = JSON.parse(raw.replace(/```json?|```/g, '').trim());
+    fi.member = foodViewMember === 'all' ? 'dad' : foodViewMember;
+    fi.ts = Date.now();
+    const dk = getRecDk();
+    if (!foodLogs[dk]) foodLogs[dk] = [];
+    foodLogs[dk].push(fi);
+    inp.value = ''; save(); renderFoodLog();
+  } catch { alert('分析に失敗しました。もう一度試してください。'); }
+  finally { btn.textContent = 'AI分析'; btn.disabled = false; }
+}
+
+// ═══════════════════════
+// CYCLE LOGIC
+// ═══════════════════════
+function cyclePhase(key, date) {
+  const c = cycles[key]; if (!c?.lp) return null;
+  const p = c.lp.split('/'); if (p.length < 2) return null;
+  const lp = new Date(date.getFullYear(), +p[0]-1, +p[1]);
+  const diff = Math.floor((date - lp) / 86400000);
+  const cl = c.len, pl = c.plen, cd = ((diff % cl) + cl) % cl;
+  if (cd < pl) return 'period';
+  if (cd >= cl-14 && cd < cl-11) return 'ovulate';
+  if (cd >= cl-14 && cd < cl-8)  return 'fertile';
+  if (cd >= cl-5)                 return 'pms';
+  return 'normal';
+}
+function cycleDay(key, date) {
+  const c = cycles[key]; if (!c?.lp) return null;
+  const p = c.lp.split('/'); if (p.length < 2) return null;
+  const lp = new Date(date.getFullYear(), +p[0]-1, +p[1]);
+  return ((Math.floor((date-lp)/86400000) % c.len) + c.len) % c.len + 1;
+}
+function daysToNext(key, date) {
+  const c = cycles[key]; if (!c?.lp) return null;
+  const p = c.lp.split('/'); if (p.length < 2) return null;
+  const lp = new Date(date.getFullYear(), +p[0]-1, +p[1]);
+  const diff = Math.floor((date - lp) / 86400000);
+  const next = new Date(lp.getTime() + Math.ceil((diff+1)/c.len)*c.len*86400000);
+  return Math.max(0, Math.floor((next - date) / 86400000));
+}
+const phaseJa    = {period:'生理中',ovulate:'排卵前後',fertile:'排卵期',pms:'PMS期',normal:'安定期'};
+const phaseEmoji = {period:'🌸',ovulate:'⭕',fertile:'🌿',pms:'🌀',normal:'✨'};
+
+// ═══════════════════════
+// CALENDAR
+// ═══════════════════════
+function renderCal() {
+  document.getElementById('cal-title').textContent = `${calY}年 ${MONTHS[calM]}`;
+  const grid = document.getElementById('calgrid'); if (!grid) return;
+  grid.innerHTML = '';
+  const first = new Date(calY, calM, 1).getDay();
+  const dim   = new Date(calY, calM+1, 0).getDate();
+  const pdim  = new Date(calY, calM, 0).getDate();
+  const colorMap = {dad:'var(--dad)',mom:'var(--mom)',dau1:'var(--dau1)',son:'var(--son)',dau2:'var(--dau2)'};
+  const recDk = getRecDk();
+
+  const addCell = (y, m, d, other) => {
+    const cell = document.createElement('div');
+    const key  = fdk(y, m, d);
+    const dow  = new Date(y, m, d).getDay();
+    const isT  = y === TODAY.getFullYear() && m === TODAY.getMonth() && d === TODAY.getDate();
+    const isRec = key === recDk;
+    cell.className = 'cday' + (other?' other':'') + (isT?' today':'') + (isRec&&!isT?' recdate':'');
+    const num = document.createElement('div');
+    num.className = 'cnum' + (dow===0&&!isT?' sun':dow===6&&!isT?' sat':'');
+    num.textContent = d;
+    cell.appendChild(num);
+    if (!other) {
+      const recs = records[key] || [];
+      if (recs.length) {
+        const dots = document.createElement('div'); dots.className = 'cdots';
+        const seen = {};
+        recs.forEach(r => { if (!seen[r.member]) { seen[r.member]=1; const dot=document.createElement('span'); dot.className='cdot'; dot.style.background=colorMap[r.member]||'#888'; dots.appendChild(dot); } });
+        cell.appendChild(dots);
+      }
+      const ph = cyclePhase('dau1', new Date(y,m,d));
+      if (ph && ph !== 'normal') { const sp=document.createElement('div'); sp.className='cphase'; sp.textContent=phaseEmoji[ph]||''; cell.appendChild(sp); }
+      const sonRec = (records[key] || []).find(r => r.member === 'son');
+      if (sonRec?.mood) {
+        const b = document.createElement('div');
+        b.style.cssText = `font-family:'Nunito',sans-serif;font-size:9px;font-weight:900;margin-top:1px;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${moodBg[sonRec.mood]};color:${moodFg[sonRec.mood]};`;
+        b.textContent = sonRec.mood; cell.appendChild(b);
+      }
+      cell.onclick = () => {
+        // Tap on calendar date → jump to that date
+        const d2 = new Date(y, m, d);
+        recordDate = d2;
+        const dk2 = fdk(y, m, d);
+        document.getElementById('global-date').value = dk2;
+        updateDateUI(); renderHome(); renderFoodLog();
+        showDayOverlay(y, m, d, key);
+        navTo('home');
+      };
+    }
+    grid.appendChild(cell);
+  };
+
+  for (let i = 0; i < first; i++) addCell(calY, calM-1, pdim-first+1+i, true);
+  for (let d = 1; d <= dim; d++) addCell(calY, calM, d, false);
+  const rem = 42-first-dim;
+  for (let d = 1; d <= rem; d++) addCell(calY, calM+1, d, true);
+}
+function calNav(dir) { calM += dir; if(calM>11){calM=0;calY++;} if(calM<0){calM=11;calY--;} renderCal(); }
+
+// ═══════════════════════
+// DAY OVERLAY
+// ═══════════════════════
+function showDayOverlay(y, m, d, key) {
+  const recs = records[key] || [];
+  const foodItems = foodLogs[key] || [];
+  const dow = new Date(y,m,d).getDay();
+  const mnames = {dad:names.dad, mom:names.mom, dau1:names.dau1, son:names.son, dau2:names.dau2};
+  let html = `<div class="sheet-title">${m+1}月${d}日（${WDAYS[dow]}）</div>`;
+  // cycle alerts
+  ['dau1','dau2','mom'].forEach(k => {
+    const ph = cyclePhase(k, new Date(y,m,d));
+    if (ph && ph !== 'normal') html += `<div class="abox abox-bl" style="margin-bottom:7px;">${phaseEmoji[ph]} ${mnames[k]}：${phaseJa[ph]}</div>`;
+  });
+  if (!recs.length) {
+    html += '<div style="font-size:12px;color:var(--ink3);padding:6px 0;">記録はありません</div>';
+  } else {
+    html += '<ul class="hist">';
+    recs.forEach(r => {
+      const c = {bg: moodBg[r.mood]||'', fg: moodFg[r.mood]||''};
+      const dets = [];
+      if (r.sleep) dets.push(`睡眠${r.sleep}h`);
+      if (r.wake)  dets.push(`起床${r.wake}`);
+      if (r.meds)  dets.push(`服薬:${r.meds}`);
+      if (r.act)   dets.push(`活動:${r.act}`);
+      if (r.period && r.period !== 'none') dets.push(`生理:${r.period}`);
+      if (r.syms?.length) dets.push(`[${r.syms.join('・')}]`);
+      if (r.note)  dets.push(r.note);
+      html += `<li class="hi"><span class="hi-d">${mnames[r.member]||r.member}</span><span class="hi-b">${dets.join(' ')||'記録あり'}</span>${r.mood ? `<span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span>` : ''}</li>`;
+    });
+    html += '</ul>';
+  }
+  if (foodItems.length) {
+    const tot = foodItems.reduce((a,f) => ({kcal:a.kcal+(f.kcal||0), p:a.p+(f.p||0)}), {kcal:0,p:0});
+    html += `<div style="margin-top:10px;padding:10px;background:var(--s2);border-radius:var(--rs);font-size:12px;"><strong>🍽️ 食事</strong>　合計 <strong style="color:var(--coral)">${Math.round(tot.kcal)}kcal</strong>　P:<strong>${Math.round(tot.p)}g</strong><br><span style="font-size:11px;color:var(--ink3);">${foodItems.map(f=>f.name).join('、')}</span></div>`;
+  }
+  html += `<div style="margin-top:12px;"><button class="btn-sm" style="width:100%;" onclick="askDayAI('${key}','${m+1}/${d}')">✦ この日をAIに分析してもらう</button></div><div id="day-ai-wrap" style="display:none;margin-top:9px;" class="ai-card"><div class="ai-card-head">✦ AIアドバイス</div><div class="ai-card-body" id="day-ai-body"></div></div>`;
+  document.getElementById('overlay-body').innerHTML = html;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeOverlay(e) { if (e.target.id === 'overlay') document.getElementById('overlay').classList.remove('show'); }
+
+async function askDayAI(key, dateStr) {
+  const wrap = document.getElementById('day-ai-wrap');
+  const body = document.getElementById('day-ai-body');
+  wrap.style.display = ''; body.innerHTML = `<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const recs = records[key] || [];
+  const [y,m,d] = key.split('-').map((v,i) => i===1?+v-1:+v);
+  const ph1 = cyclePhase('dau1', new Date(y,m,d));
+  const ph2 = cyclePhase('dau2', new Date(y,m,d));
+  const summary = recs.map(r => {
+    const n = {dad:names.dad,mom:names.mom,dau1:names.dau1,son:names.son,dau2:names.dau2}[r.member]||r.member;
+    return `${n}：気分${r.mood||'─'} 睡眠${r.sleep||'─'}h 服薬${r.meds||'─'} ${r.syms?.join('・')||''} ${r.note||''}`;
+  }).join('\n');
+  const foodSum = (foodLogs[key]||[]).map(f=>f.name).join('、');
+  const cycInfo = [ph1&&ph1!=='normal'?`${names.dau1}：${phaseJa[ph1]}`:'', ph2&&ph2!=='normal'?`${names.dau2}：${phaseJa[ph2]}`:''].filter(Boolean).join('　');
+  await streamAI(`家族の健康をサポートする専門家として、${dateStr}の記録を分析し翌日以降のアドバイスを日本語250字以内で。\n記録：\n${summary||'なし'}\n食事：${foodSum||'なし'}\n周期：${cycInfo||'なし'}\nアドバイス（食事提案含む）：`, body);
+}
+
+// ═══════════════════════
+// MEMBER PAGES
+// ═══════════════════════
+function openMember(key) {
+  const c = mcfg()[key];
+  const av = document.getElementById('mem-av');
+  av.style.cssText = c.avS + ';width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:Nunito,sans-serif;font-size:12px;font-weight:900;';
+  av.textContent = c.av;
+  document.getElementById('mem-title').textContent = c.name;
+  navTo('mem');
+  const body = document.getElementById('mem-body'); body.innerHTML = '';
+  if (key==='dad')  buildDad(body);
+  else if (key==='mom')  buildMom(body);
+  else if (key==='dau1') buildDau1(body);
+  else if (key==='son')  buildSon(body);
+  else if (key==='dau2') buildDau2(body);
+}
+
+// ── FORM HELPERS ──
+function mkMoodRow(id, vn) {
+  const ls = [['1','最悪'],['2','しんどい'],['3','普通'],['4','良い'],['5','元気']];
+  return `<div class="moodrow" id="${id}">${ls.map(([n,l],i) => `<button class="mq" onclick="selMood('${id}','${vn}',${i+1},this)">${n}<br><span style="font-size:9px">${l}</span></button>`).join('')}</div>`;
+}
+function selMood(rowId, vn, val) {
+  _moods[vn] = val;
+  document.querySelectorAll(`#${rowId} .mq`).forEach((b,i) => { b.className = 'mq' + (i+1===val ? ` s${val}` : ''); });
+}
+function mkChips(id, items) { return `<div class="chips" id="${id}">${items.map(it => `<button class="chip" onclick="togChip(this)">${it}</button>`).join('')}</div>`; }
+function togChip(el) { el.classList.toggle('on'); }
+function getChips(id) { return [...document.querySelectorAll(`#${id} .chip.on`)].map(b => b.textContent); }
+function mkTabs(items) { return `<div class="tabs">${items.map((x,i) => `<button class="tab${i===0?' on':''}" onclick="swTab(this,'${x.id}')">${x.label}</button>`).join('')}</div>`; }
+function swTab(btn, tid) {
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  btn.closest('.tabs').parentElement.querySelectorAll(':scope>div[id]').forEach(d => { d.style.display = d.id===tid ? '' : 'none'; });
+}
+function svbtn(fn, mid) { return `<button class="btn-pop" onclick="${fn}()">記録する 💾</button><span class="saveok" id="${mid}"></span>`; }
+function showSaved(id) { const e=document.getElementById(id); if(e){e.textContent='✓ 保存しました！';setTimeout(()=>{if(e)e.textContent='';},2200);} }
+function pushRec(key, rec) {
+  const dk = getRecDk();
+  if (!records[dk]) records[dk] = [];
+  // Allow multiple records per day per person, but deduplicate if saved within 2 min
+  records[dk] = records[dk].filter(r => !(r.member===key && Date.now()-r.ts<120000));
+  records[dk].push(rec);
+  save();
+}
+function renderHist(elId, key) {
+  const all = Object.entries(records).flatMap(([d,rs]) => rs.filter(r => r.member===key&&r.mood).map(r => ({...r,d}))).sort((a,b) => b.ts-a.ts);
+  const el = document.getElementById(elId); if (!el) return;
+  el.innerHTML = all.slice(0,15).map(r => {
+    const c = {bg:moodBg[r.mood],fg:moodFg[r.mood]};
+    const dets = [r.sleep?`睡眠${r.sleep}h`:'',r.meds?`服薬:${r.meds}`:'',r.syms?.join('・')||'',r.note||''].filter(Boolean).join(' ');
+    return `<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${dets||'記録あり'}</span><span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span></li>`;
+  }).join('');
+}
+function renderDauHist(elId, key) {
+  const all = Object.entries(records).flatMap(([d,rs]) => rs.filter(r => r.member===key).map(r => ({...r,d}))).sort((a,b) => b.ts-a.ts);
+  const el = document.getElementById(elId); if (!el) return;
+  el.innerHTML = all.slice(0,15).map(r => {
+    const c = {bg:moodBg[r.mood]||'',fg:moodFg[r.mood]||''};
+    return `<li class="hi"><span class="hi-d">${r.d.slice(5).replace('-','/')}</span><span class="hi-b">${r.period&&r.period!=='none'?phaseJa[r.period]||r.period+' ':''} ${r.syms?.join('・')||''} ${r.note||''}</span>${r.mood?`<span class="hi-s" style="background:${c.bg};color:${c.fg};font-family:'Nunito',sans-serif;">${r.mood}</span>`:''}</li>`;
+  }).join('');
+}
+function recDateLabel() {
+  const d = recordDate;
+  if (isToday()) return '今日の';
+  return `${d.getMonth()+1}/${d.getDate()}の`;
+}
+
+// ── DAD ──
+function buildDad(body) {
+  body.innerHTML = `${mkTabs([{id:'dad-rec',label:'記録'},{id:'dad-log',label:'ログ'}])}
+  <div id="dad-rec"><div class="fcard"><div class="fcard-title">${recDateLabel()}体調</div>
+    <div class="fg"><label>体調スコア</label>${mkMoodRow('dad-mood','dad')}</div>
+    <div class="grid2"><div class="fg"><label>ストレス度（1-10）</label><input type="number" id="dad-stress" min="1" max="10" placeholder="5"></div><div class="fg"><label>睡眠時間 (h)</label><input type="number" id="dad-sleep" min="0" max="24" step=".5" placeholder="7"></div></div>
+    <div class="fg"><label>メモ</label><textarea id="dad-note" placeholder="今日気になること..."></textarea></div>
+    ${svbtn('saveDad','dad-sv-msg')}</div>
+    <div class="ai-card" id="dad-ai" style="display:none;"><div class="ai-card-head">✦ アドバイス</div><div class="ai-card-body" id="dad-ai-body"></div></div></div>
+  <div id="dad-log" style="display:none;"><div class="fcard"><div class="stats" id="dad-stats"></div><ul class="hist" id="dad-hist" style="margin-top:11px;"></ul></div></div>`;
+  renderDadLog();
+}
+function saveDad() {
+  const rec = {member:'dad',ts:Date.now(),mood:_moods['dad']||null,stress:document.getElementById('dad-stress').value,sleep:document.getElementById('dad-sleep').value,note:document.getElementById('dad-note').value};
+  pushRec('dad',rec); showSaved('dad-sv-msg'); renderDadLog(); renderHome(); autoAdviceDad(rec);
+}
+function renderDadLog() {
+  const all = Object.entries(records).flatMap(([d,rs]) => rs.filter(r => r.member==='dad'&&r.mood).map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  const moods = all.map(r=>r.mood); const avg = moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'-';
+  const el = document.getElementById('dad-stats');
+  if (el) el.innerHTML = `<div class="stat"><div class="stat-v" style="color:var(--dad)">${avg}</div><div class="stat-l">平均体調</div></div><div class="stat"><div class="stat-v">${all.length}</div><div class="stat-l">記録数</div></div><div class="stat"><div class="stat-v">${moods.length?moods[0]:'-'}</div><div class="stat-l">最新</div></div>`;
+  renderHist('dad-hist','dad');
+}
+async function autoAdviceDad(rec) {
+  const card = document.getElementById('dad-ai'); const body = document.getElementById('dad-ai-body');
+  if (!card||!body) return; card.style.display=''; body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  await streamAI(`家族ケアを担っている父親へ、セルフケアアドバイスを日本語150字以内で。\n体調${rec.mood||'─'}/5 ストレス${rec.stress||'─'}/10 睡眠${rec.sleep||'─'}h\n状況：起立性調節障害の息子・思春期の娘2人・妻の更年期予防を管理中\nアドバイス（燃え尽き防止・食事提案）：`, body);
+}
+
+// ── SON ──
+function buildSon(body) {
+  const med = medMemo ? `<div class="abox abox-gy" style="margin-bottom:0;font-size:11px;">📋 ${medMemo}</div>` : '';
+  body.innerHTML = `${mkTabs([{id:'s-rec',label:'記録'},{id:'s-log',label:'ログ'},{id:'s-ctrl',label:'コントロール'}])}
+  <div id="s-rec">${med?`<div class="fcard">${med}</div>`:''}<div id="son-alerts2"></div>
+    <div class="fcard"><div class="fcard-title">${recDateLabel()}状態</div>
+      <div class="fg"><label>気分スコア</label>${mkMoodRow('son-mood','son')}</div>
+      <div class="grid2"><div class="fg"><label>睡眠時間 (h)</label><input type="number" id="son-sleep" min="0" max="24" step=".5" placeholder="8"></div><div class="fg"><label>起床時刻</label><input type="text" id="son-wake" placeholder="7:30"></div></div>
+      <div class="fg"><label>服薬</label><select id="son-meds"><option value="">─</option><option value="ok">飲んだ ✓</option><option value="forget">忘れた</option><option value="refused">拒否した</option><option value="partial">一部だけ</option></select></div>
+      <div class="fg"><label>活動量</label><select id="son-act"><option value="">─</option><option value="low">少ない（ほぼ横）</option><option value="normal">普通</option><option value="high">活発</option><option value="hyper">異常に活発・多弁（⚡要注意）</option></select></div>
+      <div class="fg"><label>症状・様子</label>${mkChips('son-syms',['朝起きられない','立ちくらみ','頭痛','倦怠感','食欲なし','過食','イライラ','落ち込み','多弁・多動','登校できず','自傷の懸念'])}</div>
+      <div class="fg"><label>メモ</label><textarea id="son-note" placeholder="今日の様子・会話..."></textarea></div>
+      ${svbtn('saveSon','son-sv-msg')}</div>
+    <div class="ai-card" id="son-ai" style="display:none;"><div class="ai-card-head">✦ アドバイス</div><div class="ai-card-body" id="son-ai-body"></div></div></div>
+  <div id="s-log" style="display:none;"><div class="fcard">
+    <div class="stats" id="son-stats"></div>
+    <div style="margin-top:11px;"><div style="font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:5px;">気分の波（直近14日）</div><div class="wave-bar" id="son-wave"></div></div>
+    <ul class="hist" id="son-hist" style="margin-top:11px;"></ul></div></div>
+  <div id="s-ctrl" style="display:none;">
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">1</span>睡眠を崩さない（最重要）</div><div class="ctrl-body">毎日同じ時間に起床。休日も±1時間以内。睡眠の乱れ＝気分の波の引き金。</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">2</span>躁のサインを夫婦で共有</div><div class="ctrl-body">急にやたら元気 / しゃべりすぎ / イライラ / 無謀な計画 → 早めにブレーキ</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">3</span>うつの時は休ませる判断</div><div class="ctrl-body">無理に登校させなくてOK。エネルギー回復優先。無理すると長引く。</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">4</span>通院は安定してても続ける</div><div class="ctrl-body">再発予防のために継続が大事。</div></div>
+    <div class="ctrl-item"><div class="ctrl-title"><span class="ctrl-num">5</span>家族の関わり方</div><div class="ctrl-body">良い悪いで評価しない。「状態」として見る。落ち着いている時に一緒に振り返る。</div></div>
+  </div>`;
+  renderSonAlerts2(); renderSonLog();
+}
+function saveSon() {
+  const rec = {member:'son',ts:Date.now(),mood:_moods['son']||null,sleep:document.getElementById('son-sleep').value,wake:document.getElementById('son-wake').value,meds:document.getElementById('son-meds').value,act:document.getElementById('son-act').value,syms:getChips('son-syms'),note:document.getElementById('son-note').value};
+  pushRec('son',rec); showSaved('son-sv-msg'); renderSonAlerts2(); renderSonLog(); renderHome(); autoAdviceSon(rec);
+}
+function renderSonAlerts2() { const el=document.getElementById('son-alerts2'); if(!el)return; el.innerHTML=getSonAlerts().map(a=>`<div class="abox abox-${a.cls}" style="margin-bottom:7px;">${a.t}</div>`).join(''); }
+function renderSonLog() {
+  const all = Object.entries(records).flatMap(([d,rs])=>rs.filter(r=>r.member==='son'&&r.mood).map(r=>({...r,d}))).sort((a,b)=>b.ts-a.ts);
+  const moods = all.map(r=>r.mood); const avg = moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):'-'; const mOk=all.filter(r=>r.meds==='ok').length;
+  const el=document.getElementById('son-stats');
+  if(el)el.innerHTML=`<div class="stat"><div class="stat-v" style="color:var(--son)">${avg}</div><div class="stat-l">平均気分</div></div><div class="stat"><div class="stat-v">${mOk}</div><div class="stat-l">服薬OK</div></div><div class="stat"><div class="stat-v">${all.length}</div><div class="stat-l">記録数</div></div>`;
+  const wave=document.getElementById('son-wave');
+  if(wave){wave.innerHTML='';for(let i=13;i>=0;i--){const d=new Date(TODAY);d.setDate(d.getDate()-i);const dk2=fdk(d.getFullYear(),d.getMonth(),d.getDate());const r=(records[dk2]||[]).find(r=>r.member==='son');const sc=r?.mood||0;const bar=document.createElement('div');bar.className='wbar';bar.style.cssText=`height:${sc?sc/5*100:5}%;background:${sc?moodBg[sc]:'var(--s2)'};border:1px solid ${sc?moodFg[sc]:'var(--bd)'};border-radius:3px 3px 0 0;`;wave.appendChild(bar);}}
+  renderHist('son-hist','son');
+}
+async function autoAdviceSon(rec) {
+  const card=document.getElementById('son-ai'); const body=document.getElementById('son-ai-body');
+  if(!card||!body)return; card.style.display=''; body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const r7=last7('son'); const moods=r7.map(x=>x.mood).filter(Boolean); const avg=moods.length?(moods.reduce((a,b)=>a+b,0)/moods.length).toFixed(1):null;
+  await streamAI(`家族の健康をサポートする専門家として、親へのアドバイスと食事提案を日本語250字以内で。\n${names.son}（息子）：起立性調節障害・気分の波あり・服薬管理中\n今日：気分${rec.mood||'─'}/5 睡眠${rec.sleep||'─'}h 起床${rec.wake||'─'} 服薬${rec.meds||'─'} 活動${rec.act||'─'}\n症状：${rec.syms?.join('・')||'なし'} メモ：${rec.note||'なし'}\n直近7日平均：${avg||'なし'}\nアドバイス：`, body);
+}
+
+// ── DAU1 ──
+function buildDau1(body) {
+  const cyc = cycles.dau1;
+  body.innerHTML = `${mkTabs([{id:'d1-rec',label:'記録'},{id:'d1-cycle',label:'周期'},{id:'d1-log',label:'ログ'}])}
+  <div id="d1-rec"><div id="d1-phase"></div>
+    <div class="fcard"><div class="fcard-title">${recDateLabel()}記録</div>
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dau1-mood','dau1')}</div>
+      <div class="fg"><label>症状</label>${mkChips('d1-syms',['生理痛','頭痛','イライラ','お腹の張り','だるさ','経血多め','気分の落ち込み','眠気','腰痛'])}</div>
+      <div class="fg"><label>生理の状況</label><select id="d1-period"><option value="">─</option><option value="start">🌸 今日から開始</option><option value="ongoing">生理中</option><option value="end">今日終わった</option><option value="none">なし</option></select></div>
+      <div class="fg"><label>メモ</label><textarea id="d1-note"></textarea></div>
+      ${svbtn('saveDau1','d1-sv-msg')}</div>
+    <div class="ai-card" id="d1-ai" style="display:none;"><div class="ai-card-head">✦ アドバイス</div><div class="ai-card-body" id="d1-ai-body"></div></div></div>
+  <div id="d1-cycle" style="display:none;"><div class="fcard"><div class="fcard-title">周期の設定</div>
+    <div class="fg"><label>最終生理開始（月/日）</label><input type="text" id="d1-lp" value="${cyc.lp||''}" placeholder="3/15"></div>
+    <div class="grid2"><div class="fg"><label>周期（日）</label><input type="number" id="d1-cl" value="${cyc.len}" min="21" max="45"></div><div class="fg"><label>生理日数</label><input type="number" id="d1-pl" value="${cyc.plen}" min="2" max="10"></div></div>
+    <button class="btn-pop" onclick="saveDau1Cycle()">更新する 🔄</button></div>
+    <div class="fcard" id="d1-cyc-disp"></div></div>
+  <div id="d1-log" style="display:none;"><div class="fcard"><ul class="hist" id="d1-hist"></ul></div></div>`;
+  renderD1Phase(); renderD1Cycle(); renderDauHist('d1-hist','dau1');
+}
+function renderD1Phase() {
+  const el=document.getElementById('d1-phase'); if(!el)return;
+  const ph=cyclePhase('dau1',TODAY); const cd=cycleDay('dau1',TODAY); const dtn=daysToNext('dau1',TODAY);
+  if(!ph){el.innerHTML='';return;}
+  const bg={period:'#e0f0ff',ovulate:'#f5f5f5',fertile:'#e0f8ec',pms:'#fff0d8',normal:'#e0f8ec'};
+  const br={period:'#80b0e0',ovulate:'#ccc',fertile:'#80d0a0',pms:'#ffcc80',normal:'#80d0a0'};
+  el.innerHTML=`<div style="background:${bg[ph]||'#f5f5f5'};border:1.5px solid ${br[ph]||'#ccc'};border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:4px;"><div style="font-size:26px;">${phaseEmoji[ph]}</div><div><div style="font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;">第${cd}日目・${phaseJa[ph]}</div><div style="font-size:11px;color:var(--ink2);margin-top:1px;">次の生理まで約 <strong>${dtn}日</strong></div></div></div>`;
+}
+function saveDau1() {
+  const period=document.getElementById('d1-period').value;
+  if(period==='start'){cycles.dau1.lp=`${recordDate.getMonth()+1}/${recordDate.getDate()}`;}
+  const rec={member:'dau1',ts:Date.now(),mood:_moods['dau1']||null,period,syms:getChips('d1-syms'),note:document.getElementById('d1-note').value};
+  pushRec('dau1',rec); showSaved('d1-sv-msg'); renderD1Phase(); renderD1Cycle(); renderDauHist('d1-hist','dau1'); renderHome(); autoAdviceDau1(rec);
+}
+function saveDau1Cycle() { cycles.dau1={lp:document.getElementById('d1-lp').value,len:+document.getElementById('d1-cl').value||28,plen:+document.getElementById('d1-pl').value||5}; save(); renderD1Phase(); renderD1Cycle(); }
+function renderD1Cycle() {
+  const el=document.getElementById('d1-cyc-disp'); if(!el)return;
+  const cyc=cycles.dau1; if(!cyc.lp){el.innerHTML='<div style="padding:13px;font-size:12px;color:var(--ink3);">最終生理開始日を入力してください</div>';return;}
+  const cd=cycleDay('dau1',TODAY); const dtn=daysToNext('dau1',TODAY);
+  let html=`<div style="padding:13px;"><div class="inforow" style="margin-bottom:11px;"><div class="infoc"><div class="infoc-v" style="color:var(--dau1)">${cd||'─'}</div><div class="infoc-l">第○日目</div></div><div class="infoc"><div class="infoc-v">${dtn!==null?dtn+'日':'─'}</div><div class="infoc-l">次の生理まで</div></div><div class="infoc"><div class="infoc-v">${cyc.len}日</div><div class="infoc-l">周期</div></div></div><div style="font-size:11px;font-weight:700;color:var(--ink3);margin-bottom:5px;">今後28日の予測</div><div class="cyc28">`;
+  for(let i=0;i<28;i++){const dt=new Date(TODAY.getTime()+i*86400000);const ph=cyclePhase('dau1',dt);const cls=ph==='period'?'cc-p':ph==='ovulate'?'cc-o':ph==='fertile'?'cc-f':ph==='pms'?'cc-pms':'cc-n';html+=`<div class="cc ${cls}${i===0?' cc-today':''}">${dt.getDate()}</div>`;}
+  html+=`</div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;font-size:10px;color:var(--ink3);"><span>🌸生理</span><span>⭕排卵</span><span>🌿排卵期</span><span>🌀PMS</span></div></div>`;
+  el.innerHTML=html;
+}
+async function autoAdviceDau1(rec) {
+  const card=document.getElementById('d1-ai'); const body=document.getElementById('d1-ai-body');
+  if(!card||!body)return; card.style.display=''; body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const ph=cyclePhase('dau1',TODAY); const dtn=daysToNext('dau1',TODAY);
+  await streamAI(`家族の健康をサポートする専門家として、親へのアドバイスと食事提案を日本語250字以内で。\n${names.dau1}（長女）：月経管理\n月経フェーズ：${phaseJa[ph]||'不明'}（次の生理まで約${dtn!==null?dtn+'日':'不明'}）\n今日：体調${rec.mood||'─'}/5 生理:${rec.period||'なし'} 症状：${rec.syms?.join('・')||'なし'}\nアドバイス（フェーズ別食事・鉄分）：`, body);
+}
+
+// ── DAU2 ──
+function buildDau2(body) {
+  const cyc=cycles.dau2||{lp:null,len:30,plen:5};
+  body.innerHTML=`${mkTabs([{id:'d2-rec',label:'記録'},{id:'d2-cycle',label:'周期設定'},{id:'d2-log',label:'ログ'}])}
+  <div id="d2-rec"><div id="d2-phase"></div>
+    <div class="fcard"><div class="fcard-title">${recDateLabel()}記録</div>
+      <div class="fg"><label>体調スコア</label>${mkMoodRow('dau2-mood','dau2')}</div>
+      <div class="fg"><label>症状・様子</label>${mkChips('d2-syms',['頭痛','腹痛','だるさ','食欲なし','元気がない','おりもの','生理っぽい症状','初経が来た'])}</div>
+      <div class="fg"><label>生理の状況</label><select id="d2-period"><option value="">─</option><option value="start">🌸 今日から開始</option><option value="ongoing">生理中</option><option value="end">終わった</option><option value="none">なし</option></select></div>
+      <div class="fg"><label>メモ</label><textarea id="d2-note"></textarea></div>
+      ${svbtn('saveDau2','d2-sv-msg')}</div>
+    <div class="ai-card" id="d2-ai" style="display:none;"><div class="ai-card-head">✦ アドバイス</div><div class="ai-card-body" id="d2-ai-body"></div></div></div>
+  <div id="d2-cycle" style="display:none;"><div class="fcard">
+    <div class="abox abox-bl" style="margin-bottom:11px;">初経前後の可能性があります。生理が始まったら記録してください。</div>
+    <div class="fg"><label>最終生理開始（月/日）</label><input type="text" id="d2-lp" value="${cyc.lp||''}" placeholder="未設定"></div>
+    <div class="grid2"><div class="fg"><label>周期（日）</label><input type="number" id="d2-cl" value="${cyc.len}" min="21" max="60"></div><div class="fg"><label>生理日数</label><input type="number" id="d2-pl" value="${cyc.plen}" min="2" max="10"></div></div>
+    <button class="btn-pop" onclick="saveDau2Cycle()">更新する 🔄</button></div></div>
+  <div id="d2-log" style="display:none;"><div class="fcard"><ul class="hist" id="d2-hist"></ul></div></div>`;
+  renderD2Phase(); renderDauHist('d2-hist','dau2');
+}
+function renderD2Phase() {
+  const el=document.getElementById('d2-phase'); if(!el)return;
+  const cyc=cycles.dau2; if(!cyc?.lp){el.innerHTML='';return;}
+  const ph=cyclePhase('dau2',TODAY); const cd=cycleDay('dau2',TODAY); const dtn=daysToNext('dau2',TODAY);
+  if(!ph){el.innerHTML='';return;}
+  const bg={period:'#e0f0ff',pms:'#fff0d8',normal:'#e0f8ec',ovulate:'#f5f5f5',fertile:'#e0f8ec'};
+  const br={period:'#80b0e0',pms:'#ffcc80',normal:'#80d0a0',ovulate:'#ccc',fertile:'#80d0a0'};
+  el.innerHTML=`<div style="background:${bg[ph]||'#f5f5f5'};border:1.5px solid ${br[ph]||'#ccc'};border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:4px;"><div style="font-size:26px;">${phaseEmoji[ph]}</div><div><div style="font-family:'Nunito',sans-serif;font-size:15px;font-weight:900;">第${cd}日目・${phaseJa[ph]}</div><div style="font-size:11px;color:var(--ink2);margin-top:1px;">次の生理まで約 <strong>${dtn}日</strong></div></div></div>`;
+}
+function saveDau2() {
+  const period=document.getElementById('d2-period').value;
+  if(period==='start'){if(!cycles.dau2)cycles.dau2={len:30,plen:5};cycles.dau2.lp=`${recordDate.getMonth()+1}/${recordDate.getDate()}`;}
+  const rec={member:'dau2',ts:Date.now(),mood:_moods['dau2']||null,period,syms:getChips('d2-syms'),note:document.getElementById('d2-note').value};
+  pushRec('dau2',rec); showSaved('d2-sv-msg'); renderD2Phase(); renderDauHist('d2-hist','dau2'); renderHome(); autoAdviceDau2(rec);
+}
+function saveDau2Cycle() { if(!cycles.dau2)cycles.dau2={}; Object.assign(cycles.dau2,{lp:document.getElementById('d2-lp').value,len:+document.getElementById('d2-cl').value||30,plen:+document.getElementById('d2-pl').value||5}); save(); renderD2Phase(); }
+async function autoAdviceDau2(rec) {
+  const card=document.getElementById('d2-ai'); const body=document.getElementById('d2-ai-body');
+  if(!card||!body)return; card.style.display=''; body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const hasCyc=cycles.dau2?.lp; const ph=hasCyc?cyclePhase('dau2',TODAY):null;
+  await streamAI(`家族の健康をサポートする専門家として、親へのアドバイスと食事提案を日本語250字以内で。\n${names.dau2}（次女）：成長期・初経前後の可能性\n月経状況：${hasCyc?(ph?phaseJa[ph]:'管理中'):'初経前または未設定'}\n今日：体調${rec.mood||'─'}/5 症状：${rec.syms?.join('・')||'なし'} メモ：${rec.note||'なし'}\nアドバイス（成長期の栄養・鉄分・カルシウム）：`, body);
+}
+
+// ── MOM ──
+function buildMom(body) {
+  body.innerHTML=`${mkTabs([{id:'w-rec',label:'記録'},{id:'w-check',label:'更年期チェック'},{id:'w-log',label:'ログ'}])}
+  <div id="w-rec"><div class="fcard"><div class="fcard-title">${recDateLabel()}記録</div>
+    <div class="fg"><label>体調スコア</label>${mkMoodRow('mom-mood','mom')}</div>
+    <div class="fg"><label>症状</label>${mkChips('w-syms',['ほてり・のぼせ','寝汗','不眠','イライラ','強いだるさ','頭痛','関節痛','もの忘れ','気分の落ち込み','動悸'])}</div>
+    <div class="grid2">
+      <div class="fg"><label>生理の状態</label><select id="w-period"><option value="">─</option><option value="normal">通常</option><option value="irregular">不規則</option><option value="heavy">量多め</option><option value="skipped">来なかった</option><option value="none">閉経後</option></select></div>
+      <div class="fg"><label>睡眠の質</label><select id="w-sleep"><option value="">─</option><option value="good">良く眠れた</option><option value="ok">まあまあ</option><option value="bad">眠れなかった</option></select></div>
+    </div>
+    <div class="fg"><label>メモ</label><textarea id="w-note"></textarea></div>
+    ${svbtn('saveMom','w-sv-msg')}</div>
+    <div class="ai-card" id="w-ai" style="display:none;"><div class="ai-card-head">✦ アドバイス</div><div class="ai-card-body" id="w-ai-body"></div></div></div>
+  <div id="w-check" style="display:none;"><div class="fcard"><div class="fcard-title">更年期症状スコア</div><div id="w-meno"></div><button class="btn-pop" style="margin-top:11px;" onclick="calcMeno()">スコアを計算する 📊</button><div id="w-meno-res" style="margin-top:11px;"></div></div></div>
+  <div id="w-log" style="display:none;"><div class="fcard"><ul class="hist" id="w-hist"></ul></div></div>`;
+  buildMenoUI(); renderDauHist('w-hist','mom');
+}
+function saveMom() {
+  const rec={member:'mom',ts:Date.now(),mood:_moods['mom']||null,syms:getChips('w-syms'),period:document.getElementById('w-period').value,sleep:document.getElementById('w-sleep').value,note:document.getElementById('w-note').value};
+  pushRec('mom',rec); showSaved('w-sv-msg'); renderDauHist('w-hist','mom'); renderHome(); autoAdviceMom(rec);
+}
+const menoItems=[{l:'ほてり・のぼせ',s:[0,2,4,6]},{l:'寝汗',s:[0,2,4,6]},{l:'不眠',s:[0,2,4,6]},{l:'気分の落ち込み',s:[0,2,4,6]},{l:'イライラ・不安',s:[0,2,4,6]},{l:'集中力低下',s:[0,1,2,3]},{l:'疲労・だるさ',s:[0,1,2,3]},{l:'関節・筋肉痛',s:[0,1,2,3]},{l:'頭痛・動悸',s:[0,1,2,3]},{l:'膣の乾燥感',s:[0,1,2,3]}];
+function buildMenoUI() { const el=document.getElementById('w-meno'); if(!el)return; el.innerHTML=menoItems.map((it,i)=>`<div class="meno-item"><div class="meno-label">${it.l}</div><div class="meno-opts">${['なし','軽度','中等度','重度'].map((t,j)=>`<button class="meno-opt mno-${i}" onclick="selMeno(${i},${j},this)">${t}</button>`).join('')}</div></div>`).join(''); }
+function selMeno(i,j,btn) { _meno[i]=j; document.querySelectorAll(`.mno-${i}`).forEach((b,k)=>b.classList.toggle('on',k===j)); }
+function calcMeno() {
+  let tot=0; menoItems.forEach((it,i)=>tot+=it.s[_meno[i]||0]||0);
+  const el=document.getElementById('w-meno-res'); if(!el)return;
+  let cls='abox-gr',msg='';
+  if(tot<15){cls='abox-gr';msg=`スコア${tot}：症状は軽微です。`;}
+  else if(tot<25){cls='abox-bl';msg=`スコア${tot}：更年期症状が見られます。婦人科相談も検討を。`;}
+  else if(tot<35){cls='abox-or';msg=`スコア${tot}：症状が出ています。婦人科受診を検討してください。`;}
+  else{cls='abox-red';msg=`スコア${tot}：症状が強い状態です。早めに婦人科を受診してください（HRT等あり）。`;}
+  el.innerHTML=`<div class="abox ${cls}">${msg}</div>`;
+  askMenoAI(tot);
+}
+async function askMenoAI(score) {
+  const card=document.getElementById('w-ai'); const body=document.getElementById('w-ai-body');
+  if(!card||!body)return; card.style.display=''; body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const syms=Object.entries(_meno).map(([i,j])=>j>0?`${menoItems[i].l}(${['軽','中','重'][j-1]})`:null).filter(Boolean).join('・')||'なし';
+  await streamAI(`${names.dad}（夫）へのアドバイスと食事提案を日本語250字以内で。\n${names.mom}（妻）：更年期予防期\n更年期スコア：${score}点 症状：${syms}\nアドバイス（大豆食品・具体的な夕食レシピ1品）：`, body);
+}
+async function autoAdviceMom(rec) {
+  const card=document.getElementById('w-ai'); const body=document.getElementById('w-ai-body');
+  if(!card||!body)return; card.style.display=''; body.innerHTML=`<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  await streamAI(`${names.dad}（夫）へのアドバイスと今日の食事提案を日本語250字以内で。\n${names.mom}（妻）：更年期予防期\n今日：体調${rec.mood||'─'}/5 症状：${rec.syms?.join('・')||'なし'} 生理:${rec.period||'なし'} 睡眠:${rec.sleep||'─'}\nアドバイス（症状別食事・大豆イソフラボン）：`, body);
+}
+
+// ═══════════════════════
+// AI STREAM
+// ═══════════════════════
+async function streamAI(prompt, bodyEl) {
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:400, stream:true, messages:[{role:'user', content:prompt}]})});
+    if (!res.ok) { bodyEl.textContent = 'AIアドバイスを取得できませんでした。'; return; }
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let text = ''; bodyEl.textContent = '';
+    while (true) {
+      const {done,value} = await reader.read(); if (done) break;
+      const lines = dec.decode(value).split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim(); if (data === '[DONE]') break;
+        try { const j=JSON.parse(data); if(j.type==='content_block_delta'&&j.delta?.text){text+=j.delta.text;bodyEl.textContent=text;} } catch {}
+      }
+    }
+    if (!text) bodyEl.textContent = 'アドバイスを生成できませんでした。';
+  } catch { bodyEl.textContent = 'AIに接続できませんでした。'; }
+}
+
+async function askAI() {
+  const q = document.getElementById('ai-q').value.trim();
+  if (!q) { alert('状況を入力してください'); return; }
+  const out = document.getElementById('ai-out'); const body = document.getElementById('ai-body');
+  out.style.display = 'block'; body.innerHTML = `<div class="dots-loading"><div class="dl"></div><div class="dl"></div><div class="dl"></div></div>`;
+  const r7 = last7('son'); const sonMoods = r7.map(x=>x.mood).filter(Boolean);
+  const sonAvg = sonMoods.length ? (sonMoods.reduce((a,b)=>a+b,0)/sonMoods.length).toFixed(1) : null;
+  const d1ph = cyclePhase('dau1', TODAY); const d2ph = cyclePhase('dau2', TODAY);
+  const todayFood = (foodLogs[todayK]||[]).map(f=>f.name).join('、');
+  await streamAI(`家族の健康をサポートする専門家として、具体的なアドバイスを日本語300字以内で。\n家族：${names.son}（息子・起立性調節障害・気分波管理）直近7日平均気分${sonAvg||'─'}、${names.dau1}（長女・月経${d1ph?phaseJa[d1ph]:'─'}）、${names.dau2}（次女・月経${d2ph?phaseJa[d2ph]:'─'}）、${names.mom}（妻・更年期予防中）。今日の食事：${todayFood||'なし'}\n質問：${q}\nアドバイス（食材・レシピ含む）：`, body);
+}
+
+// ═══════════════════════
+// SETTINGS
+// ═══════════════════════
+function loadSettingsUI() {
+  ['dad','mom','dau1','son','dau2'].forEach(k => { const el=document.getElementById('s-'+k); if(el) el.value=names[k]||''; });
+  const med = document.getElementById('s-son-med'); if (med) med.value = medMemo;
+}
+function saveNames() {
+  names = {
+    dad:  document.getElementById('s-dad').value  || '健一郎',
+    mom:  document.getElementById('s-mom').value  || '涼子',
+    dau1: document.getElementById('s-dau1').value || '心咲',
+    son:  document.getElementById('s-son').value  || '倖平',
+    dau2: document.getElementById('s-dau2').value || '志歩',
+  };
+  save();
+  const el = document.getElementById('s-msg'); el.textContent='✓ 保存しました！'; setTimeout(()=>{el.textContent='';}, 2000);
+  renderHome();
+}
+function saveMedMemo() {
+  medMemo = document.getElementById('s-son-med').value; save();
+  const el = document.getElementById('s-med-msg'); el.textContent='✓ 保存しました！'; setTimeout(()=>{el.textContent='';}, 2000);
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify({records,cycles,names,medMemo,foodLogs,exportedAt:new Date().toISOString()}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `kazoku-note-${todayK}.json`; a.click();
+}
+function importData(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.records)  records  = d.records;
+      if (d.cycles)   cycles   = d.cycles;
+      if (d.names)    names    = d.names;
+      if (d.medMemo !== undefined) medMemo = d.medMemo;
+      if (d.foodLogs) foodLogs = d.foodLogs;
+      save(); loadSettingsUI(); renderHome(); renderCal(); renderFoodLog();
+      alert('データを読み込みました ✓');
+    } catch { alert('ファイルの読み込みに失敗しました。'); }
+  };
+  reader.readAsText(file);
+}
+function clearAll() {
+  if (!confirm('全データを消去します。よろしいですか？')) return;
+  localStorage.clear(); location.reload();
+}
+</script>
+</body>
+</html>
